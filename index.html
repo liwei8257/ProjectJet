@@ -20,7 +20,8 @@ pre{color:#bed2df;line-height:2;font-size:13px}#message{color:#f6c47b;max-width:
 canvas{display:block} @media(max-width:650px){header span,footer span:last-child{display:none}strong{margin-right:auto}button{padding:7px}nav{gap:4px}}
 </style>
 <body>
-<header><strong>PROJECT<em>JET</em></strong><span> / 资产预览</span>
+<style>header a{color:#86e3d7;text-decoration:none}</style>
+<header><strong>PROJECT<em>JET</em></strong><span> / 资产预览</span><a href="/lab.html">材质实验室 ↗</a>
 <input hidden type="file" id="file" accept=".glb"><button id="save">保存 PNG</button><button id="open">打开 GLB</button></header>
 <aside><h1 id="name"></h1><pre id="stats"></pre><div id="message" role="status"></div></aside>
 <nav><button data-view="front">正视</button><button data-view="side">侧视</button><button data-view="top">俯视</button><button data-view="iso">复位</button><button id="wire" aria-pressed="false">线框</button><button id="light">光照切换</button></nav>

@@ -42,7 +42,29 @@ const edge=new T.DirectionalLight(0xaccfff,2.3)
 edge.position.set(3,4,-4)
 scene.add(edge)
 let asset,mode=1,index=0,angle=0
-const names=['甲板','飞行摇杆','玻璃舱盖','机翼','尾喷口']
+const names=['甲板','飞行摇杆','玻璃舱盖','机体与机翼','尾喷口']
+const airViews=document.createElement('nav')
+airViews.innerHTML='<button>正午全貌</button><button>侧后方</button><button>低侧视</button><button>翼根近看</button>'
+$('#modes').after(airViews)
+const airAngles=[
+  null,
+  [[-10.8,4.45,-7.9],[0,.09,-.4],29],
+  [[-14.7,1.1,2.4],[0,.28,0],28],
+  [[-3.1,1.71,1.85],[-1.36,.16,-.59],36]
+]
+function airView(i){
+  if(!asset||index!==3)choose(3)
+  setMode(2)
+  if(!i)return
+  const [eye,target,fov]=airAngles[i]
+  camera.position.fromArray(eye)
+  camera.fov=fov
+  camera.updateProjectionMatrix()
+  orbit.target.fromArray(target)
+  orbit.update()
+  draw()
+}
+Array.from(airViews.children).forEach((b,i)=>b.onclick=()=>airView(i))
 const deckViews=document.createElement('nav')
 deckViews.innerHTML='<button>正午斜俯视</button><button>低机位</button><button>系留点近看</button>'
 $('#modes').after(deckViews)
@@ -99,9 +121,12 @@ function setMode(m){
   if(edge.visible)scene.environmentIntensity=.22
   ground.material.color.set(m===1?0x313c47:0x242d37)
   sun.shadow.radius=m===1?9:3
+  // The large, thin two-sided wing spans much of the shadow frustum.
+  sun.shadow.bias=index===3?-.00068:-.00012
+  sun.shadow.normalBias=index===3?0:.003
   pool.shadow.radius=10
   sun.intensity=m===0?2:m===2?3.8:2.45
-  sun.color.set(index===0&&m===2?0xf7faff:0xfff4da)
+  sun.color.set((index===0||index===3)&&m===2?0xf7faff:0xfff4da)
   renderer.shadowMap.enabled=sun.castShadow=m!==0
   renderer.toneMapping=m?T.AgXToneMapping:T.NoToneMapping
   renderer.toneMappingExposure=edge.visible?.82:m===2?1.05:1.17
@@ -114,6 +139,7 @@ function choose(i){
     asset.root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();for(const k of ['map','normalMap','roughnessMap'])o.material[k]?.dispose()}})
   }
   index=i
+  airViews.style.display=i===3?'flex':'none'
   deckViews.hidden=i!==0
   deckViews.style.display=i===0?'flex':'none'
   asset=build(i)
@@ -132,6 +158,8 @@ Array.from($('#modes').children).slice(0,4).forEach((b,i)=>b.onclick=()=>setMode
 $('#reset').onclick=()=>setMode(mode)
 $('#rotate').onclick=()=>{angle+=Math.PI/4;light()}
 function fromLink(){
+  const angle=['#airframe','#airframe-aft','#airframe-side','#airframe-root'].indexOf(location.hash)
+  if(angle!==-1){airView(angle);return}
   const preset=['#deck','#deck-low','#deck-detail'].indexOf(location.hash)
   if(preset!==-1){if(!asset)choose(0);deckView(preset);return}
   if(location.hash==='#grip'){

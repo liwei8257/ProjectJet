@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { grip } from './grip.js'
 import { deckPatch } from './deck.js'
+import { airframe } from './airframe.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 const pi = Math.PI
@@ -97,27 +98,7 @@ function canopy(){
   block(-1.02,.138,0,.51,.28,.66,dark,.09)
   return [[-3.2,1.95,6.4],[0,.38,0],32]
 }
-function wing(){
-  const surface=(u,v)=>{
-    const chord=3.2-2.18*u
-    return [5*u-2.5,.24*u+chord*.073*Math.sin(v*2*pi)*(1+.4*Math.cos(v*2*pi)),1.1*u+chord*(.5*Math.cos(v*2*pi)-.18)]
-  }
-  const coat=mat(0x84919b,.38,.72,{roughnessMap:tex(grain(1024))})
-  skin(96,96,surface,coat)
-  const seam=mat(0x343940)
-  for(const u of [.002,.087,.33,.67,.94,.999]){
-    line(v=>surface(u,v),.006,seam)
-    for(let j=1;j<24;j++) {
-      const [x,y,z]=surface(u-.009,.018*j)
-      cyl(x,y,z,.009,.007,dark,12)
-    }
-  }
-  for(const v of [.102,.107,.36,.367,.407])line(u=>surface(u,v),.005,seam)
-  for(const u of [0,1])skin(48,1,(s,t)=>surface(u,t===0?s/2:1-s/2),paint)
-  const band=mat(0xb6bab4)
-  skin(8,24,(u,v)=>{const p=surface(.87+.014*u,.06+.3*v);p[1]+=.003;return p},band)
-  return [[3.35,3.55,5.05],[0,.08,-.1],40]
-}
+function wing(){return airframe(root,rnd)}
 function nozzle(){
   const metal=tex(grain(1024,4))
   const axis=(x,y,z,r,h,m,t=r)=>{

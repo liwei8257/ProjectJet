@@ -38,6 +38,9 @@ pool.castShadow=false
 pool.shadow.mapSize.set(1024,1024)
 pool.shadow.normalBias=.004
 scene.add(pool)
+const edge=new T.DirectionalLight(0xaccfff,2.3)
+edge.position.set(3,4,-4)
+scene.add(edge)
 let asset,mode=1,index=0,angle=0
 const names=['甲板','飞行摇杆','玻璃舱盖','机翼','尾喷口']
 const draw=()=>renderer.render(scene,camera)
@@ -53,7 +56,8 @@ function reset(){
 function light(){
   scene.environmentRotation.y=angle
   scene.backgroundRotation.y=angle
-  sun.position.copy(mode===2?pos:new T.Vector3(mode===0?4:-4,5,3)).normalize().multiplyScalar(12).applyAxisAngle(new T.Vector3(0,1,0),angle)
+  const key=index===1&&mode===1?new T.Vector3(-5,3,.65):new T.Vector3(mode===0?4:-4,5,3)
+  sun.position.copy(mode===2?pos:key).normalize().multiplyScalar(12).applyAxisAngle(new T.Vector3(0,1,0),angle)
   draw()
 }
 function setMode(m){
@@ -69,6 +73,9 @@ function setMode(m){
   scene.background=m===2?noon:new T.Color(m===0?0x152136:0x363f46)
   ground.visible=m!==0&&index!==0
   pool.visible=m===1
+  edge.visible=m===1&&index===1
+  pool.intensity=index===1?18:110
+  if(edge.visible)scene.environmentIntensity=.22
   ground.material.color.set(m===1?0x313c47:0x242d37)
   sun.shadow.radius=m===1?9:3
   pool.shadow.radius=10
@@ -76,7 +83,7 @@ function setMode(m){
   sun.color.set(0xfff4da)
   renderer.shadowMap.enabled=sun.castShadow=m!==0
   renderer.toneMapping=m?T.AgXToneMapping:T.NoToneMapping
-  renderer.toneMappingExposure=m===2?1.05:1.17
+  renderer.toneMappingExposure=edge.visible?.82:m===2?1.05:1.17
   light();reset()
 }
 img.onerror=()=>$('#msg').textContent='参考图尚未生成，请运行 P1.1 对照脚本。'
@@ -101,7 +108,20 @@ names.forEach((name,i)=>{
 Array.from($('#modes').children).slice(0,4).forEach((b,i)=>b.onclick=()=>setMode(i))
 $('#reset').onclick=()=>setMode(mode)
 $('#rotate').onclick=()=>{angle+=Math.PI/4;light()}
-choose(0)
+function fromLink(){
+  if(location.hash==='#grip'){
+    choose(1)
+    setMode(1)
+    sun.intensity=.18
+    sun.color.set(0xbfdfff)
+    camera.position.set(.38,3.37,2.64)
+    orbit.target.set(-.01,1.98,.11)
+    orbit.update()
+    draw()
+  }else choose(location.hash==='#stick'?1:0)
+}
+fromLink()
+addEventListener('hashchange',fromLink)
 window.lab={choose,setMode,export:async()=>{
   const {GLTFExporter}=await import('three/addons/exporters/GLTFExporter.js')
   camera.updateMatrixWorld()

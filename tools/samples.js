@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { grip } from './grip.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 const pi = Math.PI
@@ -101,36 +102,7 @@ function deck(){
   for(const z of [-2,0,2]) block(0,.002,z,8,.003,.009,black)
   return [[2.5,1.12,2.85],[.8,0,.85],42]
 }
-function stick(){
-  const rubber=mat(0x26292a,.03,.96,{roughnessMap:tex(grain(512,0))})
-  cyl(0,.09,0,.69,.18,dark,8)
-  for(let i=0;i<8;i++)screw(.575*Math.cos(i*pi/4),.18,.575*Math.sin(i*pi/4),.045)
-  cyl(0,.21,0,.49,.085,steel)
-  for(let i=0;i<6;i++)ring(0,.26+i*.061,0,.42-i*.041,.049,black)
-  cyl(0,.67,0,.17,.18,steel)
-  const profile=[[.17,.72],[.35,.74],[.39,.78],[.39,.86],[.27,.91],[.215,1.03],[.235,1.25],[.24,1.45],[.2,1.7],[.21,1.84],[.32,1.95],[.33,2.12],[0,2.15]]
-  const body=new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),80)
-  add(body,rubber).scale.z=1.21
-  for(let i=0;i<3;i++){
-    const o=add(new T.SphereGeometry(.22,48,24),rubber,0,1.09+i*.275,-.136)
-    o.scale.set(.92,.54,1.08)
-  }
-  for(let i=0;i<33;i++) ring(0,1.08+i*.017,0,.22+.018*Math.sin(i*pi/32),.004,black).scale.y=1.21
-  block(0,2.18,0,.88,.68,.66,rubber,.155)
-  block(0,2.215,.291,.81,.57,.137,dark,.097)
-  block(0,2.21,.358,.727,.481,.026,black,.012)
-  for(const [x,y,r,m] of [[-.17,2.28,.114,black],[.113,2.33,.082,red],[.146,2.095,.089,paint]]){
-    ring(x,y,.39,r+.014,.014,steel).rotation.x=0
-    cyl(x,y,.425,r,.105,m,32,r*.89).rotation.x=pi/2
-    ring(x,y,.478,r*.78,.008,m).rotation.x=0
-    if(x<0)for(let i=0;i<4;i++)block(x+.065*Math.cos(i*pi/2),y+.065*Math.sin(i*pi/2),.48,.058,.028,.02,paint).rotation.z=i*pi/2
-  }
-  for(const x of [-.32,.32])for(const y of [2.03,2.4])cyl(x,y,.378,.02,.01,steel,6).rotation.x=pi/2
-  block(.465,2.15,.08,.095,.23,.19,dark,.04)
-  block(.52,2.15,.08,.05,.145,.13,paint,.02)
-  block(0,1.853,-.37,.26,.33,.12,red,.05).rotation.x=.38
-  return [[2.65,2.68,4.65],[0,1.32,0],37]
-}
+function stick(){ return grip(root) }
 // Parametric surface with explicit UVs for thin curved structures.
 function skin(u,v,point,m){
   const p=[],uv=[],idx=[]

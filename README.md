@@ -5,6 +5,7 @@
 项目处于玩法规划阶段，暂无可运行版本。目标是以 Three.js 实时呈现可信的画面和运动，将完整试玩的冷缓存下载量控制在 20 MB 以内。
 
 - [当前进度](STATUS.md)
+- [资产分话题入口](assets/README.md)
 - [玩法设计](GAMEPLAY.md)
 - [开发路线与验收](ROADMAP.md)
 - [Agent 协作入口](AGENTS.md)

@@ -43,6 +43,27 @@ edge.position.set(3,4,-4)
 scene.add(edge)
 let asset,mode=1,index=0,angle=0
 const names=['甲板','飞行摇杆','玻璃舱盖','机翼','尾喷口']
+const deckViews=document.createElement('nav')
+deckViews.innerHTML='<button>正午斜俯视</button><button>低机位</button><button>系留点近看</button>'
+$('#modes').after(deckViews)
+const deckAngles=[
+  null,
+  [[3.1,.43,4.28],[.04,.05,-.65],29],
+  [[1.41,.29,1.52],[1,0,1],39]
+]
+function deckView(i){
+  if(index!==0)choose(0)
+  setMode(2)
+  if(i===0)return
+  const [eye,target,fov]=deckAngles[i]
+  camera.position.fromArray(eye)
+  camera.fov=fov
+  camera.updateProjectionMatrix()
+  orbit.target.fromArray(target)
+  orbit.update()
+  draw()
+}
+Array.from(deckViews.children).forEach((b,i)=>b.onclick=()=>deckView(i))
 const draw=()=>renderer.render(scene,camera)
 orbit.addEventListener('change',draw)
 function reset(){
@@ -69,7 +90,7 @@ function setMode(m){
   $('#rotate').disabled=m===3
   scene.environment=m===2?noon:env
   scene.environmentIntensity=m===0?1:m===2?.042:.36
-  scene.backgroundIntensity=m===2?.05:1
+  scene.backgroundIntensity=m===2?(index===0?.085:.05):1
   scene.background=m===2?noon:new T.Color(m===0?0x152136:0x363f46)
   ground.visible=m!==0&&index!==0
   pool.visible=m===1
@@ -80,7 +101,7 @@ function setMode(m){
   sun.shadow.radius=m===1?9:3
   pool.shadow.radius=10
   sun.intensity=m===0?2:m===2?3.8:2.45
-  sun.color.set(0xfff4da)
+  sun.color.set(index===0&&m===2?0xf7faff:0xfff4da)
   renderer.shadowMap.enabled=sun.castShadow=m!==0
   renderer.toneMapping=m?T.AgXToneMapping:T.NoToneMapping
   renderer.toneMappingExposure=edge.visible?.82:m===2?1.05:1.17
@@ -93,6 +114,8 @@ function choose(i){
     asset.root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();for(const k of ['map','normalMap','roughnessMap'])o.material[k]?.dispose()}})
   }
   index=i
+  deckViews.hidden=i!==0
+  deckViews.style.display=i===0?'flex':'none'
   asset=build(i)
   scene.add(asset.root)
   ground.position.y=new T.Box3().setFromObject(asset.root).min.y-.003
@@ -109,6 +132,8 @@ Array.from($('#modes').children).slice(0,4).forEach((b,i)=>b.onclick=()=>setMode
 $('#reset').onclick=()=>setMode(mode)
 $('#rotate').onclick=()=>{angle+=Math.PI/4;light()}
 function fromLink(){
+  const preset=['#deck','#deck-low','#deck-detail'].indexOf(location.hash)
+  if(preset!==-1){if(!asset)choose(0);deckView(preset);return}
   if(location.hash==='#grip'){
     choose(1)
     setMode(1)

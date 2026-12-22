@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { grip } from './grip.js'
+import { deckPatch } from './deck.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 const pi = Math.PI
@@ -55,53 +56,7 @@ function tex(c){
   t.wrapS=t.wrapT=T.RepeatWrapping
   return t
 }
-function deck(){
-  const n=2048,c=grain(n,0),ctx=c.getContext('2d')
-  const map=tex(c)
-  const normal=tex(c.cloneNode())
-  const pixels=ctx.getImageData(0,0,n,n)
-  const src=pixels.data.slice()
-  for(let i=0;i<src.length;i+=4){
-    pixels.data.set([128+src[i]-src[(i+4)%src.length],128+src[i]-src[(i+n*4)%src.length],228,255],i)
-  }
-  normal.image.getContext('2d').putImageData(pixels,0,0)
-  ctx.fillStyle='#242933bb';ctx.fillRect(0,0,n,n)
-  ctx.fillStyle='#e4b44d';ctx.fillRect(1270,0,100,n)
-  ctx.fillStyle='#dedccb';ctx.fillRect(1245,0,12,n)
-  ctx.fillRect(1383,0,12,n)
-  for(let i=0;i<6;i++) ctx.fillRect(140,400*i,55,240)
-  ctx.font='bold 238px Arial';ctx.fillText('07',1510,970)
-  for(let i=0;i<450;i++){
-    const x=rnd()*n,y=rnd()*n,s=30+rnd()*195
-    const g=ctx.createRadialGradient(x,y,0,x,y,s)
-    g.addColorStop(0,rnd()>.5?'#12151736':'#aaa8a220');g.addColorStop(1,'#0000')
-    ctx.fillStyle=g;ctx.fillRect(x-s,y-s,2*s,2*s)
-  }
-  for(let i=0;i<24;i++){
-    const x=rnd()*n,y=rnd()*n
-    for(let j=0;j<45;j++){
-      ctx.fillStyle='#090a0e12';ctx.fillRect(x+rnd()*67,y,1+rnd()*5,rnd()*750)
-    }
-  }
-  for(let i=0;i<95000;i++){
-    ctx.fillStyle=rnd()>.2?'#24283195':'#e7d6ab4a'
-    ctx.fillRect(rnd()*n,rnd()*n,rnd()*4,rnd()*5)
-  }
-  map.colorSpace=T.SRGBColorSpace
-  const floor=add(new T.PlaneGeometry(8,8),mat(0xffffff,.06,.87,{map,normalMap:normal,normalScale:new T.Vector2(.52,.52)}))
-  floor.rotation.x=-pi/2
-  for(const x of [-3,-1,1,3])for(const z of [-3,-1,1,3]){
-    cyl(x,.003,z,.169,.009,black)
-    ring(x,.013,z,.164,.012,steel)
-    ring(x,.01,z,.146,.008,dark)
-    for(let i=0;i<5;i++){
-      const a=i*pi*.4
-      block(x+.068*Math.sin(a),.016,z+.068*Math.cos(a),.029,.023,.17,paint,.009).rotation.y=a
-    }
-  }
-  for(const z of [-2,0,2]) block(0,.002,z,8,.003,.009,black)
-  return [[2.5,1.12,2.85],[.8,0,.85],42]
-}
+function deck(){return deckPatch(root,rnd)}
 function stick(){ return grip(root) }
 // Parametric surface with explicit UVs for thin curved structures.
 function skin(u,v,point,m){

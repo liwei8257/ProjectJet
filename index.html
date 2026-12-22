@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ProjectJet · 资产预览</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101820;color:#eef5fa;font:14px system-ui;overflow:hidden}
+header,footer,nav,aside{position:absolute;display:flex;align-items:center;gap:8px;z-index:1}
+header,footer{left:0;right:0;padding:14px 3vw;background:#0c131de8}
+header{top:0;border-bottom:1px solid #34434e}footer{bottom:0;justify-content:space-between;color:#b2c5d4;font-size:12px}
+strong{letter-spacing:2px;font:700 17px monospace}em{font-style:normal;color:#59ddce}
+header span{margin-right:auto;color:#adbfce}button{font:inherit;color:inherit;border:1px solid #405263;background:#172431;border-radius:7px;padding:8px 13px;cursor:pointer}
+button:hover,button[aria-pressed=true]{border-color:#68e0cd;color:#68e0cd}
+#open{background:#70e4ce;color:#102525;border-color:transparent;font-weight:600}
+nav{bottom:66px;left:50%;transform:translateX(-50%);white-space:nowrap}
+aside{left:3vw;top:96px;display:block;pointer-events:none;text-shadow:0 1px 3px #000}
+h1{font-size:21px;margin:0 0 12px;max-width:60vw;overflow-wrap:anywhere}
+pre{color:#bed2df;line-height:2;font-size:13px}#message{color:#f6c47b;max-width:70vw}
+canvas{display:block} @media(max-width:650px){header span,footer span:last-child{display:none}strong{margin-right:auto}button{padding:7px}nav{gap:4px}}
+</style>
+<body>
+<header><strong>PROJECT<em>JET</em></strong><span> / 资产预览</span>
+<input hidden type="file" id="file" accept=".glb"><button id="save">保存 PNG</button><button id="open">打开 GLB</button></header>
+<aside><h1 id="name"></h1><pre id="stats"></pre><div id="message" role="status"></div></aside>
+<nav><button data-view="front">正视</button><button data-view="side">侧视</button><button data-view="top">俯视</button><button data-view="iso">复位</button><button id="wire" aria-pressed="false">线框</button><button id="light">光照切换</button></nav>
+<footer><span>左键旋转　滚轮缩放　右键平移</span><span>拖入单文件 GLB · 仅在本机预览</span></footer>
+<script type="module" src="/tools/probe.js"></script></body>
+</html>
